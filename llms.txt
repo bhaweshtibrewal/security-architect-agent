@@ -1,0 +1,39 @@
+# Security Architect Agent
+
+> Security Architect Agent: an AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. Threat-models a web app design (data flow, trust boundaries, STRIDE, abuse cases, testable requirements) and reviews a design or diff against a ten-point secure-by-design checklist and a five-layer defence model, then. Free under Apache-2.0.
+
+Security Architect Agent is part of Xtarvrse Skills (https://github.com/bhaweshtibrewal/xtarvrse-skills).
+Made by Bhawesh Tibrewal. Source: https://github.com/bhaweshtibrewal/security-architect-agent. Apache-2.0. See NOTICE.
+Made by Bhawesh Tibrewal (https://github.com/bhaweshtibrewal). Help: https://www.linkedin.com/in/bhaweshtibrewal
+Licence: Apache-2.0. Version: 0.1.0. The skill file is the source of truth for the workflow.
+
+## Use it with
+
+- Claude Code, the Claude apps and the Claude API: load `skills/security-architect-agent/SKILL.md` (Agent Skills format)
+- ChatGPT (Business, Enterprise, Healthcare and Edu) and the Gemini app: upload the skill folder as a skill
+- Codex, Antigravity, Gemini CLI, Cursor (now Grok Build), GitHub Copilot, Devin Desktop, OpenCode and goose: copy the folder into `.agents/skills/`
+- Any other agent: follow `AGENTS.md`
+
+## Docs
+
+- [README](https://github.com/bhaweshtibrewal/security-architect-agent/blob/main/README.md): what it does, example prompts, FAQ and every install route
+- [SKILL.md](https://github.com/bhaweshtibrewal/security-architect-agent/blob/main/skills/security-architect-agent/SKILL.md): the full workflow in Agent Skills format
+- [AGENTS.md](https://github.com/bhaweshtibrewal/security-architect-agent/blob/main/AGENTS.md): the same workflow as plain instructions for agents that do not load skills
+- [audit-methods.md](https://github.com/bhaweshtibrewal/security-architect-agent/blob/main/skills/security-architect-agent/references/audit-methods.md): reference the skill loads on demand
+- [auth-design.md](https://github.com/bhaweshtibrewal/security-architect-agent/blob/main/skills/security-architect-agent/references/auth-design.md): reference the skill loads on demand
+- [checklist-detail.md](https://github.com/bhaweshtibrewal/security-architect-agent/blob/main/skills/security-architect-agent/references/checklist-detail.md): reference the skill loads on demand
+- [database-patterns.md](https://github.com/bhaweshtibrewal/security-architect-agent/blob/main/skills/security-architect-agent/references/database-patterns.md): reference the skill loads on demand
+- [threat-model.md](https://github.com/bhaweshtibrewal/security-architect-agent/blob/main/skills/security-architect-agent/references/threat-model.md): reference the skill loads on demand
+- [worked-example.md](https://github.com/bhaweshtibrewal/security-architect-agent/blob/main/skills/security-architect-agent/references/worked-example.md): reference the skill loads on demand
+- [checklist.py](https://github.com/bhaweshtibrewal/security-architect-agent/blob/main/skills/security-architect-agent/scripts/checklist.py): standard-library helper script
+
+## Install
+
+- Skills installer: `npx skills add bhaweshtibrewal/security-architect-agent`
+- Claude Code: `/plugin marketplace add bhaweshtibrewal/security-architect-agent` then `/plugin install security-architect-agent@security-architect-agent`
+
+## Optional
+
+- [CHANGELOG](https://github.com/bhaweshtibrewal/security-architect-agent/blob/main/CHANGELOG.md): release notes
+- [LICENSE](https://github.com/bhaweshtibrewal/security-architect-agent/blob/main/LICENSE): Apache License 2.0
+- [CITATION.cff](https://github.com/bhaweshtibrewal/security-architect-agent/blob/main/CITATION.cff): how to cite this repo
