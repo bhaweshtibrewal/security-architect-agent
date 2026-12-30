@@ -6,7 +6,11 @@
   python3 checklist.py report answers.json        a pass/fail report; exit 1 if any Critical or High item fails
                                                   (or the file has problems), exit 3 NOT REVIEWED if any Critical
                                                   or High item is still unknown, else exit 0
-  python3 checklist.py headers saved-headers.txt   check a saved header dump (from curl -sI)
+  python3 checklist.py headers saved-headers.txt   check a saved header dump (from curl -sI); with redirects
+                                                  (curl -sIL) only the last answer is checked; exit 2 if the file
+                                                  has no headers
+It does NOT see your app: the report is only as true as the answers typed in, and unknown Medium or Low checks pass.
+The headers check reads one saved answer. It does not see <meta> policies, other pages or what the policy breaks.
 Standard library only. The checks live in checks.json next to this script.
 """
 from __future__ import annotations
@@ -20,6 +24,13 @@ import sys
 HERE = pathlib.Path(__file__).resolve().parent
 STATES = ("pass", "fail", "n/a", "unknown")
 ORDER = {"Critical": 0, "High": 1, "Medium": 2, "Low": 3}
+
+
+def read_text(path):
+    """The text of a file saved as UTF-8 (with or without a mark, as Excel does) or as UTF-16 with a mark."""
+    with open(path, "rb") as fh:
+        raw = fh.read()
+    return raw.decode("utf-16" if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig")
 
 
 def load_checks(path=HERE / "checks.json"):
@@ -43,13 +54,18 @@ def cmd_template(checks, out):
 
 def build_report(checks, answers):
     rows, problems = [], []
+    if not isinstance(answers, dict):
+        return [(c, "unknown", "") for c in checks], ["the answers file must be one object with check ids, as `template` prints it"]
     known = {c["id"] for c in checks}
     for k in answers:
         if k not in known:
             problems.append(f"unknown check id in answers: {k}")
     for c in checks:
         a = answers.get(c["id"], {})
-        state = str(a.get("state", "unknown")).lower()
+        if not isinstance(a, dict):
+            problems.append(f"{c['id']}: the answer must look like {{\"state\": \"pass\", \"note\": \"\"}}, not {a!r}")
+            a = {}
+        state = str(a.get("state", "unknown")).strip().lower()
         if state not in STATES:
             problems.append(f"{c['id']}: state '{state}' is not one of {', '.join(STATES)}")
             state = "unknown"
@@ -61,7 +77,11 @@ def build_report(checks, answers):
 
 
 def cmd_report(checks, answers_path, out):
-    answers = json.loads(pathlib.Path(answers_path).read_text(encoding="utf-8"))
+    try:
+        answers = json.loads(read_text(answers_path))
+    except (OSError, ValueError) as e:
+        print(f"error: {answers_path}: {e}", file=sys.stderr)
+        return 2
     rows, problems = build_report(checks, answers)
     print("| Id | Check | Severity | State | Note |\n|---|---|---|---|---|", file=out)
     for c, state, note in rows:
@@ -86,33 +106,74 @@ MIN_HSTS = 15552000  # 180 days
 
 
 def parse_headers(text: str):
-    """Parse saved response headers (for example from curl -sI). Repeated names are kept as a list."""
-    out = {}
+    """Parse saved response headers (for example from curl -sI). Repeated names are kept as a list.
+
+    Each HTTP/ line starts a new answer, so after redirects the last one counts. A blank line ends the headers,
+    so a body saved with them is not read as headers.
+    """
+    out, body = {}, False
     for line in text.splitlines():
-        if ":" in line and not line.upper().startswith("HTTP/"):
+        if line.upper().startswith("HTTP/"):
+            out, body = {}, False
+        elif not line.strip():
+            body = bool(out)
+        elif ":" in line and not body:
             k, v = line.split(":", 1)
             out.setdefault(k.strip().lower(), []).append(v.strip())
     return out
 
 
+ANY_SOURCE = re.compile(r"(\*|data:|blob:|filesystem:|https?:|wss?:)|(https?://|\*://)\*?(:\*)?/?")
+
+
+def csp_policies(h):
+    """Every policy sent, as {directive: [sources]}. The first of two equal directives counts, as in a browser."""
+    out = []
+    for policy in ",".join(h.get("content-security-policy", [])).split(","):
+        rules = {}
+        for part in policy.split(";"):
+            words = part.split()
+            if words:
+                rules.setdefault(words[0].lower(), [w if w.startswith("'nonce-") else w.lower() for w in words[1:]])
+        if rules:
+            out.append(rules)
+    return out
+
+
+def script_problem(rules):
+    """Why this policy lets scripts in too easily, or an empty string."""
+    src = rules.get("script-src", rules.get("default-src"))
+    if src is None:
+        return "no script-src or default-src, so scripts may load from anywhere"
+    if "'unsafe-eval'" in src:
+        return "'unsafe-eval' lets text run as code"
+    strict = "'strict-dynamic'" in src
+    if not strict and any(ANY_SOURCE.fullmatch(s) for s in src):
+        return "scripts may load from anywhere (" + " ".join(s for s in src if ANY_SOURCE.fullmatch(s)) + ")"
+    if "'unsafe-inline'" in src and not strict and not any(re.match(r"'(nonce|sha\d+)-", s) for s in src):
+        return "bare 'unsafe-inline'"
+    return ""
+
+
 def check_headers(h):
     res = []
     hsts = " ".join(h.get("strict-transport-security", []))
-    m = re.search(r"max-age=(\d+)", hsts)
+    m = re.search(r"max-age\s*=\s*\"?(\d+)", hsts, re.I)
     res.append(("HSTS max-age of 180 days or more", bool(m and int(m.group(1)) >= MIN_HSTS)))
     csp = " ".join(h.get("content-security-policy", []))
     res.append(("CSP present", bool(csp)))
-    script = re.search(r"script-src([^;]*)", csp)
-    src = script.group(1) if script else csp
-    loose = "'unsafe-inline'" in src and "'nonce-" not in src and "'strict-dynamic'" not in src
-    res.append(("CSP scripts use a nonce or strict-dynamic, not bare unsafe-inline", bool(csp) and not loose))
+    policies = csp_policies(h)  # a browser applies all of them, so one strict policy is enough
+    why = "" if any(not script_problem(p) for p in policies) else next((script_problem(p) for p in policies), "")
+    name = "CSP scripts use a nonce or strict-dynamic, not bare unsafe-inline"
+    res.append((name + (f": {why}" if why and why != "bare 'unsafe-inline'" else ""), bool(policies) and not why))
+    framed = any("frame-ancestors" in p and not any(ANY_SOURCE.fullmatch(s) for s in p["frame-ancestors"]) for p in policies)
     xfo = " ".join(h.get("x-frame-options", [])).upper()
-    res.append(("frame protection (frame-ancestors or X-Frame-Options)", "frame-ancestors" in csp or xfo in ("DENY", "SAMEORIGIN")))
+    res.append(("frame protection (frame-ancestors or X-Frame-Options)", framed or xfo in ("DENY", "SAMEORIGIN")))
     res.append(("X-Content-Type-Options: nosniff", "nosniff" in " ".join(h.get("x-content-type-options", [])).lower()))
     res.append(("Referrer-Policy present", bool(h.get("referrer-policy"))))
     res.append(("Permissions-Policy present", bool(h.get("permissions-policy"))))
     for i, c in enumerate(h.get("set-cookie", []), 1):
-        low = c.lower()
+        low = {part.split("=")[0].strip().lower() for part in c.split(";")[1:]}  # not the cookie's own name or value
         res.append((f"cookie {i} has HttpOnly, Secure and SameSite", all(x in low for x in ("httponly", "secure", "samesite"))))
     return res
 
@@ -123,8 +184,14 @@ def add_extra(sub):
 
 
 def run_extra(args, out):
-    text = pathlib.Path(args.file).read_text(encoding="utf-8", errors="replace")
-    results = check_headers(parse_headers(text))
+    try:
+        headers = parse_headers(read_text(args.file))
+        if not headers:
+            raise ValueError("no headers in the file, so nothing was checked")
+    except (OSError, ValueError) as e:
+        print(f"error: {args.file}: {e}", file=sys.stderr)
+        return 2
+    results = check_headers(headers)
     for name, ok in results:
         print(f"{'PASS' if ok else 'FAIL'}  {name}", file=out)
     return 0 if all(ok for _, ok in results) else 1

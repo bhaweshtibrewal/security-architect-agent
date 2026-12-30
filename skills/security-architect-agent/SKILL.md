@@ -7,7 +7,7 @@ metadata:
   source: "https://github.com/bhaweshtibrewal/security-architect-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.4.0"
+  version: "0.4.1"
 ---
 
 # Security Architect Agent
@@ -181,6 +181,8 @@ paths or secrets.
 ## References
 
 - `scripts/checklist.py`: list, template, report and headers (standard library only).
+  It does not see your app: the report is only as true as the answers you type in.
+  `headers` reads one saved answer, the last one after redirects. It does not see `<meta>` policies or your other pages.
 - `scripts/checks.json`: the ten checks and the five layers.
 - `references/threat-model.md`: data flow, trust boundaries, STRIDE, abuse cases and testable requirements.
 - `references/auth-design.md`: reset, multi-factor and passkeys, recovery, sessions and admin impersonation.

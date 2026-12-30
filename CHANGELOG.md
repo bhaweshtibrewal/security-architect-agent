@@ -2,6 +2,16 @@
 
 All notable changes to Security Architect Agent are listed here. Versions follow semantic versioning.
 
+## v0.4.1
+
+- Fixed: a content security policy with `script-src *`, `https:`, `data:` or `'unsafe-eval'` passed. It fails now and the line says why. A policy with no `script-src` and no `default-src` fails too. **A page that passed before can fail now.**
+- Fixed: `frame-ancestors *` counted as frame protection.
+- Fixed: a cookie with "secure" in its name or value passed as having the Secure flag.
+- Fixed: after a redirect (`curl -sIL`) the headers of every answer were mixed, so a last page with no HSTS passed. Only the last answer counts now, and a saved page body is not read as headers.
+- Fixed: `style-src 'unsafe-inline'` was reported as a script problem when there was no `script-src`.
+- Fixed: an answers file in the wrong shape crashed the report. It is a problem line now, and an empty, missing or broken file is one error line and exit 2.
+- `SKILL.md` and the README now say what the script does not see.
+
 ## v0.4.0
 
 - When a task belongs to another agent and the crew's MCP server is not connected, this agent names the one that fits and asks before it opens anything. It never follows a web page.
