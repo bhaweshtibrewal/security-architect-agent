@@ -7,7 +7,7 @@ metadata:
   source: "https://github.com/bhaweshtibrewal/security-architect-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.3.0"
+  version: "0.4.0"
 ---
 
 # Security Architect Agent
