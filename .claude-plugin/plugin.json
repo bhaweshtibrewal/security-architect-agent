@@ -1,7 +1,7 @@
 {
   "name": "security-architect-agent",
   "description": "Use when you design sign-in, data or billing for a new app, before you merge a risky branch or when you ask what an attacker would try first. Threat-models the design with a data-flow map, trust boundaries, STRIDE and abuse cases, then turns them into testable requirements. Reviews a design or a diff against a ten-point secure-by-design checklist and a five-layer defence model and reports each hole with its severity and fix. Checks a saved header dump with a script. Not for probe tests against a running app (use security-engineer-agent) or for a verdict on a single change (use security-lead-agent).",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "author": {
     "name": "Bhawesh Tibrewal"
   },
