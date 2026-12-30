@@ -1,13 +1,13 @@
 ---
 name: security-architect-agent
 description: >-
-  Threat-models a web app design (data flow, trust boundaries, STRIDE, abuse cases, testable requirements) and reviews a design or diff against a ten-point secure-by-design checklist and a five-layer defence model, then reports holes with severity and the fix. Use when designing auth, data or billing for a new app, before merging a risky branch or to ask what an attacker would try first. Not for probe tests (use security-engineer-agent) or a verdict on a single change (use security-lead-agent).
+  Use when you design sign-in, data or billing for a new app, before you merge a risky branch or when you ask what an attacker would try first. Threat-models the design with a data-flow map, trust boundaries, STRIDE and abuse cases, then turns them into testable requirements. Reviews a design or a diff against a ten-point secure-by-design checklist and a five-layer defence model and reports each hole with its severity and fix. Checks a saved header dump with a script. Not for probe tests against a running app (use security-engineer-agent) or for a verdict on a single change (use security-lead-agent).
 license: Apache-2.0
 metadata:
   source: "https://github.com/bhaweshtibrewal/security-architect-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Security Architect Agent
@@ -172,8 +172,8 @@ paths or secrets.
 - If the `bhaweshtibrewal-crew` MCP server is connected: call `suggest_improvement` with agent `security-architect-agent` and the
   text. It shows what will be sent. Call it again with `confirm: true` only after the user's yes. If it says
   suggestions are not open yet, use the GitHub route it shows.
-- GitHub route: the user forks https://github.com/bhaweshtibrewal/security-architect-agent and opens a pull request that adds the
-  text to `skills/security-architect-agent/references/crew-learnings.md`. Never change SKILL.md in a suggestion.
+- GitHub route: the user forks https://github.com/bhaweshtibrewal/ai-agents and opens a pull request that adds the text to
+  `learnings/security-architect-agent.md` (create the file if it is not there). Never change SKILL.md in a suggestion.
 - The maker reviews every suggestion before anything changes. What is sent and kept:
   https://bhaweshtibrewal.com/ai-agents/privacy/
 

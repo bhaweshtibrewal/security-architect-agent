@@ -1,25 +1,95 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.png">
-  <img src="assets/banner-light.png" alt="Security Architect Agent: Review a web app design against a secure-by-design checklist. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.png">
+  <img src="assets/header-light.png" alt="Security Architect Agent: Review a web app design against a secure-by-design checklist. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
 </picture>
 
 # Security Architect Agent: AI agent skill
 
-[![license: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-3B82F6?style=flat-square)](LICENSE) [![version: 0.1.0](https://img.shields.io/badge/version-0.1.0-8B5CF6?style=flat-square)](CHANGELOG.md) [![Checks](https://img.shields.io/github/actions/workflow/status/bhaweshtibrewal/security-architect-agent/check.yml?style=flat-square&label=checks)](https://github.com/bhaweshtibrewal/security-architect-agent/actions/workflows/check.yml) [![GitHub stars](https://img.shields.io/github/stars/bhaweshtibrewal/security-architect-agent?style=flat-square&logo=github&color=E8B25B)](https://github.com/bhaweshtibrewal/security-architect-agent/stargazers) [![Last commit](https://img.shields.io/github/last-commit/bhaweshtibrewal/security-architect-agent?style=flat-square&color=10B981)](https://github.com/bhaweshtibrewal/security-architect-agent/commits/main) [![format: Agent Skills](https://img.shields.io/badge/format-Agent%20Skills-F97316?style=flat-square)](skills/security-architect-agent/SKILL.md)
+<h3>Check your app's security headers in one command and see exactly which are missing.</h3>
 
-**Works with**
+Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
-![Claude Code](https://img.shields.io/badge/Claude%20Code-D97757?style=flat-square&logo=claude&logoColor=white) ![ChatGPT](https://img.shields.io/badge/ChatGPT-10A37F?style=flat-square&logo=openai&logoColor=white) ![Gemini](https://img.shields.io/badge/Gemini-8E75B2?style=flat-square&logo=googlegemini&logoColor=white) ![Codex](https://img.shields.io/badge/Codex-111111?style=flat-square&logo=openai&logoColor=white) ![Cursor](https://img.shields.io/badge/Cursor-000000?style=flat-square&logo=cursor&logoColor=white) ![GitHub Copilot](https://img.shields.io/badge/GitHub%20Copilot-24292F?style=flat-square&logo=githubcopilot&logoColor=white)
+<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.2.0" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/security-architect-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
 
-[What it does](#what-it-does) · [First run](#first-run) · [Use it with](#use-it-with) · [Examples](#example-prompts) · [All crew members](https://github.com/bhaweshtibrewal/xtarvrse-skills) · [Connect with Bhawesh](#about-the-maker)
+<h3><a href="#quick-install">Install</a> &nbsp;·&nbsp; <a href="https://github.com/bhaweshtibrewal/ai-agents">All 115 AI agents</a></h3>
+
+<p><picture><source media="(max-width: 600px)" srcset="assets/demo-phone.svg"><img src="assets/demo.svg" alt="A captured run of checklist.py: a page with no protective headers fails seven checks, then the same page with them set passes." width="100%"></picture></p>
 
 </div>
 
 Reviews a web app design or diff against a ten-point secure-by-design checklist and a five-layer defence model, then reports holes with severity and the fix.
 
 It works in any agent that loads the open Agent Skills format: Claude Code and the Claude apps, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents (see [Use it with](#use-it-with)). An `AGENTS.md` copy covers other coding agents.
+
+## What it does
+
+<h3>A block names its cause</h3>
+
+<img align="right" src="assets/row-1.svg" alt="A block names its cause: quoted from the worked example" width="470">
+
+A failed critical item stops the review and is named, so nobody has to guess why it will not pass.
+
+<br clear="all">
+
+<h3>Not reviewed is not passed</h3>
+
+<img align="right" src="assets/row-2.svg" alt="Not reviewed is not passed: quoted from the worked example" width="470">
+
+A critical item nobody has checked is reported as not reviewed and never counted as a pass.
+
+<br clear="all">
+
+<h3>Findings you can act on</h3>
+
+<img align="right" src="assets/row-3.svg" alt="Findings you can act on: quoted from the worked example" width="470">
+
+Each finding gives the file and line, the severity and the exact change to make.
+
+<br clear="all">
+
+**What it won't do:** probe tests against a running app (use the [Security Engineer Agent](https://github.com/bhaweshtibrewal/security-engineer-agent)) or a verdict on a single change (use the [Security Lead Agent](https://github.com/bhaweshtibrewal/security-lead-agent)).
+
+<details>
+<summary><b>Everything it does, in full</b></summary>
+
+1. Threat-models a design: data-flow sketch, trust boundaries, a STRIDE pass, abuse cases and security requirements
+   written as testable lines.
+2. Guides sign-in design: password reset, passkeys and multi-factor, recovery, session revocation and admin
+   impersonation.
+3. Maps the attack surface: entry points, owned objects, paid calls and stored files.
+4. Walks ten secure-by-design checks (ownership, server-only secrets, sessions, headers, denial of wallet, storage,
+   payments, uploads, SSRF and edge rules) plus a five-layer defence review with detail for every layer.
+5. Proves the risky ones read-only: two-account ownership test, policy listing, bundle search, webhook replay.
+6. Checks saved response headers offline with `checklist.py headers`.
+7. Writes `answers.json` and a report. Any Critical or High fail blocks. Any Critical or High check left unknown
+   exits non-zero as not reviewed, so an untouched template never passes.
+
+</details>
+
+<details>
+<summary><b>Repeat the runs on this page</b></summary>
+
+Every terminal on this page is a captured run of the files in this repo. Nothing in it was edited, long lines are only
+wrapped. To repeat them:
+
+```bash
+git clone https://github.com/bhaweshtibrewal/security-architect-agent
+cd security-architect-agent/examples
+python3 ../skills/security-architect-agent/scripts/checklist.py headers headers.txt
+python3 ../skills/security-architect-agent/scripts/checklist.py headers headers-fixed.txt
+```
+
+</details>
+
+## Quick install
+
+```bash
+npx skills add bhaweshtibrewal/security-architect-agent
+```
+
+Every install route is under [Install](#install).
 
 ## Use it over MCP
 
@@ -36,19 +106,8 @@ claude mcp add crew -- npx -y bhaweshtibrewal-crew
 
 Setup lines for other clients are in the [MCP server README](https://github.com/bhaweshtibrewal/bhaweshtibrewal-crew#readme).
 
-## What it does
-
-1. Threat-models a design: data-flow sketch, trust boundaries, a STRIDE pass, abuse cases and security requirements
-   written as testable lines.
-2. Guides sign-in design: password reset, passkeys and multi-factor, recovery, session revocation and admin
-   impersonation.
-3. Maps the attack surface: entry points, owned objects, paid calls and stored files.
-4. Walks ten secure-by-design checks (ownership, server-only secrets, sessions, headers, denial of wallet, storage,
-   payments, uploads, SSRF and edge rules) plus a five-layer defence review with detail for every layer.
-5. Proves the risky ones read-only: two-account ownership test, policy listing, bundle search, webhook replay.
-6. Checks saved response headers offline with `checklist.py headers`.
-7. Writes `answers.json` and a report. Any Critical or High fail blocks. Any Critical or High check left unknown
-   exits non-zero as not reviewed, so an untouched template never passes.
+<details>
+<summary><b>First run</b></summary>
 
 ## First run
 
@@ -57,13 +116,33 @@ On first use in a project the skill sets itself up. It reads `.crew/profile.md` 
 defaults. It reads your auth setup and domain config, then asks which accounts are owners and which threat model fits. Skip any question, or say "reconfigure" later. No secrets are stored, only environment
 variable names.
 
+</details>
+
+<details>
+<summary><b>Example prompts</b></summary>
+
+## Example prompts
+
+```text
+Review this branch against the secure-by-design checklist and tell me what blocks the merge.
+
+We are designing a new SaaS with paid AI calls and file uploads. Walk the checklist on our design doc.
+
+Threat-model our new file sharing feature: sketch the data flow, mark trust boundaries and give me testable security requirements.
+```
+
+</details>
+
+<details>
+<summary><b>Use it with Claude, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents</b></summary>
+
 ## Use it with
 
 Security Architect Agent is one folder in the open Agent Skills format (`skills/security-architect-agent/SKILL.md`), so any agent that loads that format can use it as a skill. The routes below follow each tool's own docs. This repo's CI checks the format with the Agent Skills validator.
 
 | Where | How to add it | Docs |
 |---|---|---|
-| Claude Code | Run `/plugin marketplace add bhaweshtibrewal/xtarvrse-skills` then `/plugin install security-architect-agent@xtarvrse-skills` or copy `skills/security-architect-agent/` into `~/.claude/skills/` | [Skills](https://code.claude.com/docs/en/skills) |
+| Claude Code | Run `/plugin marketplace add bhaweshtibrewal/ai-agents` then `/plugin install security-architect-agent@bhaweshtibrewal` or copy `skills/security-architect-agent/` into `~/.claude/skills/` | [Skills](https://code.claude.com/docs/en/skills) |
 | Claude apps (web, desktop, mobile) | Zip `skills/security-architect-agent/` and upload it as a skill, with code execution on | [Using skills](https://support.claude.com/en/articles/12512180-using-skills-in-claude) |
 | Claude API | Upload the folder with the Skills API (`/v1/skills`) | [Agent Skills](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) |
 | ChatGPT (Business, Enterprise, Healthcare and Edu) | Skills, then Add, then Upload from your computer | [Skills in ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt) |
@@ -86,11 +165,16 @@ mkdir -p ~/.agents/skills && cp -R security-architect-agent/skills/security-arch
 
 Helper scripts run only where the agent can run code. The Gemini app and the Claude API give them no internet access.
 
+</details>
+
+<details>
+<summary><b>FAQ</b></summary>
+
 ## FAQ
 
 ### Is Security Architect Agent a Claude skill?
 
-Yes. Security Architect Agent is a Claude skill in the open Agent Skills format: Claude Code, the Claude apps and the Claude API all load `SKILL.md` folders. It also installs as a Claude Code plugin from the Xtarvrse marketplace.
+Yes. Security Architect Agent is a Claude skill in the open Agent Skills format: Claude Code, the Claude apps and the Claude API all load `SKILL.md` folders. It also installs as a Claude Code plugin from the crew marketplace.
 
 ### Does Security Architect Agent work with ChatGPT and Gemini?
 
@@ -104,13 +188,18 @@ Yes. Each of them loads Agent Skills folders, per its own docs. Copy `skills/sec
 
 Yes, through a local agent that loads skills, such as OpenCode or goose. Copy the folder into `~/.agents/skills/`, then start the agent on a local model, for example with `ollama launch opencode`.
 
+</details>
+
+<details>
+<summary><b>Every install route</b></summary>
+
 ## Install
 
-### 1. From the Xtarvrse marketplace (all skills)
+### 1. From the crew marketplace (all agents)
 
 ```text
-/plugin marketplace add bhaweshtibrewal/xtarvrse-skills
-/plugin install security-architect-agent@xtarvrse-skills
+/plugin marketplace add bhaweshtibrewal/ai-agents
+/plugin install security-architect-agent@bhaweshtibrewal
 ```
 
 ### 2. From this repo alone
@@ -142,15 +231,10 @@ tool is under [Use it with](#use-it-with). An agent that does not load skills ca
 
 Installer commands change between versions. If one fails, check it against your tool's docs.
 
-## Example prompts
+</details>
 
-```text
-Review this branch against the secure-by-design checklist and tell me what blocks the merge.
-
-We are designing a new SaaS with paid AI calls and file uploads. Walk the checklist on our design doc.
-
-Threat-model our new file sharing feature: sketch the data flow, mark trust boundaries and give me testable security requirements.
-```
+<details>
+<summary><b>Repo layout and checks</b></summary>
 
 ## Repo layout
 
@@ -181,6 +265,8 @@ pip install skills-ref && agentskills validate skills/security-architect-agent  
 In CI the word list comes from the `CHECK_BANNED_WORDS` repo secret (the words themselves, one per line) and the
 allow list from the `CHECK_ALLOW_PATTERNS` repo secret (one pattern per line).
 
+</details>
+
 ## About the maker
 
 Built by **Bhawesh Tibrewal**, an AI entrepreneur helping the world adapt to AI. His ventures:
@@ -199,4 +285,4 @@ Apache License 2.0. See `LICENSE` and `NOTICE`.
 
 Security Architect Agent, Copyright 2026 Bhawesh Tibrewal.
 
-> **See all 115 AI agents in Bhawesh Tibrewal's AI Crew:** [the crew hub](https://github.com/bhaweshtibrewal/xtarvrse-skills) · [the website with every agent](https://bhaweshtibrewal.com/ai-agents/)
+> **See all 115 AI agents in Bhawesh Tibrewal's AI Crew:** [the crew hub](https://github.com/bhaweshtibrewal/ai-agents) · [the website with every agent](https://bhaweshtibrewal.com/ai-agents/)

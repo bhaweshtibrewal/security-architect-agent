@@ -1,12 +1,16 @@
 {
   "name": "security-architect-agent",
-  "description": "Threat-models a web app design (data flow, trust boundaries, STRIDE, abuse cases, testable requirements) and reviews a design or diff against a ten-point secure-by-design checklist and a five-layer defence model, then reports holes with severity and the fix. Use when designing auth, data or billing for a new app, before merging a risky branch or to ask what an attacker would try first. Not for probe tests (use security-engineer-agent) or a verdict on a single change (use security-lead-agent).",
-  "version": "0.1.0",
+  "description": "Use when you design sign-in, data or billing for a new app, before you merge a risky branch or when you ask what an attacker would try first. Threat-models the design with a data-flow map, trust boundaries, STRIDE and abuse cases, then turns them into testable requirements. Reviews a design or a diff against a ten-point secure-by-design checklist and a five-layer defence model and reports each hole with its severity and fix. Checks a saved header dump with a script. Not for probe tests against a running app (use security-engineer-agent) or for a verdict on a single change (use security-lead-agent).",
+  "version": "0.2.0",
   "author": {
     "name": "Bhawesh Tibrewal"
   },
   "homepage": "https://github.com/bhaweshtibrewal/security-architect-agent",
   "repository": "https://github.com/bhaweshtibrewal/security-architect-agent",
   "license": "Apache-2.0",
-  "keywords": ["security", "agent skill", "xtarvrse"]
+  "keywords": [
+    "security",
+    "agent skill",
+    "xtarvrse"
+  ]
 }
