@@ -15,6 +15,8 @@
   right setting for internal tables.
 
 ## Column grants
+- A row rule chooses rows. It never stops a user from changing `plan` or `role` in a row that is his own. Take UPDATE and INSERT away from the
+  table and grant them for single columns. A grant on the table wins over a revoke on a column, so revoke on the table.
 - Hide hashed keys, balances and provider credentials with column grants, even from signed-in users.
 
 ## Extensions off the public API

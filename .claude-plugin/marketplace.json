@@ -1,6 +1,6 @@
 {
   "name": "security-architect-agent",
-  "description": "Use when you design sign-in, data or billing for a new app, before you merge a risky branch or when you ask what an attacker would try first. Threat-models the design with a data-flow map, trust boundaries, STRIDE and abuse cases, then turns them into testable requirements. Reviews a design or a diff against a ten-point secure-by-design checklist and a five-layer defence model and reports each hole with its severity and fix. Checks a saved header dump with a script. Not for probe tests against a running app (use security-engineer-agent) or for a verdict on a single change (use security-lead-agent).",
+  "description": "Use when an app is about to launch or a feature is being designed: \"is my Supabase app safe\", \"can a user give himself the paid plan\", \"are my RLS policies right\", \"threat-model this feature\", \"design our sign-in\", password reset, passkeys, teams and roles. Also for a branch that touches any of these. One read-only query for Supabase and Postgres with row level security shows what a signed-in customer or a stranger can do: set his own plan, credits or role, join any team, call a function that skips the rules, read tables, views and buckets that stand open, each with a draft repair in SQL. Then the first hour step by step, a threat model with testable requirements, ten design checks and a header check. Not for trying every door of a running app (use security-lead-agent) or double charges and races (use backend-hardening-engineer-agent).",
   "owner": {
     "name": "Bhawesh Tibrewal"
   },
@@ -8,7 +8,7 @@
     {
       "name": "security-architect-agent",
       "source": "./",
-      "description": "Use when you design sign-in, data or billing for a new app, before you merge a risky branch or when you ask what an attacker would try first. Threat-models the design with a data-flow map, trust boundaries, STRIDE and abuse cases, then turns them into testable requirements. Reviews a design or a diff against a ten-point secure-by-design checklist and a five-layer defence model and reports each hole with its severity and fix. Checks a saved header dump with a script. Not for probe tests against a running app (use security-engineer-agent) or for a verdict on a single change (use security-lead-agent)."
+      "description": "Use when an app is about to launch or a feature is being designed: \"is my Supabase app safe\", \"can a user give himself the paid plan\", \"are my RLS policies right\", \"threat-model this feature\", \"design our sign-in\", password reset, passkeys, teams and roles. Also for a branch that touches any of these. One read-only query for Supabase and Postgres with row level security shows what a signed-in customer or a stranger can do: set his own plan, credits or role, join any team, call a function that skips the rules, read tables, views and buckets that stand open, each with a draft repair in SQL. Then the first hour step by step, a threat model with testable requirements, ten design checks and a header check. Not for trying every door of a running app (use security-lead-agent) or double charges and races (use backend-hardening-engineer-agent)."
     }
   ]
 }

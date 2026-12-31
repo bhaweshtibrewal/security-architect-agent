@@ -7,11 +7,11 @@
 
 # Security Architect Agent: AI agent skill
 
-<h3>Check your app's security headers in one command and see exactly which are missing.</h3>
+<h3>Find out whether a customer can put himself on the paid plan.</h3>
 
 Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
-<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.4.1" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/security-architect-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
+<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.5.0" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/security-architect-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
 
 <h3><a href="#quick-install">Install</a> &nbsp;·&nbsp; <a href="https://github.com/bhaweshtibrewal/ai-agents">The whole AI crew</a></h3>
 
@@ -22,6 +22,23 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 Reviews a web app design or diff against a ten-point secure-by-design checklist and a five-layer defence model, then reports holes with severity and the fix.
 
 It works in any agent that loads the open Agent Skills format: Claude Code and the Claude apps, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents (see [Use it with](#use-it-with)). An `AGENTS.md` copy covers other coding agents.
+
+**Can a customer put himself on the paid plan?** With row level security he may change his own row. If `plan` stands in that row, the browser console
+is enough. Supabase's advisor has no check for single columns. Paste one read-only query into the SQL editor:
+
+```text
+STOP  SETS OWN VALUE   public.profiles (credits, plan)   authenticated can UPDATE these columns in each row that policy "own profile" lets through
+STOP  JOINS ANY TEAM   public.memberships (team_id)      policy "join" checks auth.uid() = user_id and never looks at team_id
+STOP  NO ROW SECURITY  public.notes                      anon and authenticated can SELECT, INSERT, UPDATE, DELETE every row of everybody
+```
+
+Shortened, from the invented app in `scripts/sample-app.sql`. Each line comes with a draft repair in SQL:
+
+```sql
+revoke update on public.profiles from anon, authenticated; grant update (display_name) on public.profiles to authenticated;
+```
+
+`skills/security-architect-agent/scripts/customer_powers.sql` is one SELECT. It reads the rules of the database and never your rows. It changes nothing.
 
 ## What it does
 
@@ -54,17 +71,14 @@ Each finding gives the file and line, the severity and the exact change to make.
 <details>
 <summary><b>Everything it does, in full</b></summary>
 
-1. Threat-models a design: data-flow sketch, trust boundaries, a STRIDE pass, abuse cases and security requirements
-   written as testable lines.
-2. Guides sign-in design: password reset, passkeys and multi-factor, recovery, session revocation and admin
-   impersonation.
-3. Maps the attack surface: entry points, owned objects, paid calls and stored files.
-4. Walks ten secure-by-design checks (ownership, server-only secrets, sessions, headers, denial of wallet, storage,
-   payments, uploads, SSRF and edge rules) plus a five-layer defence review with detail for every layer.
-5. Proves the risky ones read-only: two-account ownership test, policy listing, bundle search, webhook replay.
-6. Checks saved response headers offline with `checklist.py headers`.
-7. Writes `answers.json` and a report. Any Critical or High fail blocks. Any Critical or High check left unknown
-   exits non-zero as not reviewed, so an untouched template never passes.
+1. **What a customer can change that he should not.** Plan, credits, role, the team he belongs to.
+2. **What stands open.** Tables, views, functions and file buckets that a stranger or any customer can use.
+3. **A draft repair in SQL** for each line, and the second run that shows it closed.
+4. **The first hour**, step by step, for an app on Supabase.
+5. **A threat model for a new feature** that ends in requirements a test can check.
+6. **Sign-in design**: reset, passkeys, recovery, sessions and support access.
+7. **Ten checks and five layers** as a report. Unknown never counts as passed.
+8. **Security headers** from one saved answer.
 
 </details>
 
@@ -85,8 +99,9 @@ python3 ../skills/security-architect-agent/scripts/checklist.py headers headers-
 
 ## What the script does not see
 
-`checklist.py`: It does not see your app: the report is only as true as the answers you type in.
-`headers` reads one saved answer, the last one after redirects. It does not see `<meta>` policies or your other pages.
+`customer_powers.sql` reads rules, not intentions: a rule with a mistake in its logic passes. It does not see what your server does with the service key
+or what happens inside a trigger or a function. It finds plan and role columns by English names, all others come as a list to read.
+`checklist.py` is only as true as the answers typed in. `headers` reads one saved answer, the last one after redirects.
 
 ## Quick install
 
@@ -116,9 +131,9 @@ Setup lines for other clients are in the [MCP server README](https://github.com/
 
 ## First run
 
-On first use in a project the skill sets itself up. It reads `.crew/profile.md` (shared by every crew member) and
-`.crew/security-architect-agent.md`, or detects what it can from your project and asks at most 5 short questions with suggested
-defaults. It reads your auth setup and domain config, then asks which accounts are owners and which threat model fits. Skip any question, or say "reconfigure" later. No secrets are stored, only environment
+You get a first result from what you paste or point at, before any question. Then the skill reads `.crew/profile.md` (shared
+by every crew member) and `.crew/security-architect-agent.md` if they exist, asks at most 3 short questions with defaults and offers to
+save the answers: whether the browser talks to the database directly, the names of its roles if they are not the usual ones and which columns only you may change. Skip any question, or say "reconfigure" later. No secrets are stored, only environment
 variable names.
 
 </details>
@@ -244,11 +259,13 @@ Installer commands change between versions. If one fails, check it against your 
 ## Repo layout
 
 ```text
-skills/security-architect-agent/SKILL.md          the workflow (Agent Skills format)
+skills/security-architect-agent/SKILL.md
+    the workflow (Agent Skills format)
+skills/security-architect-agent/references/
+    tables, templates and the worked example
+skills/security-architect-agent/scripts/
+    the scripts the skill runs
 AGENTS.md                         the same workflow for other agents
-skills/security-architect-agent/scripts/checklist.py   list, template, report, headers
-skills/security-architect-agent/scripts/checks.json    the ten checks and five layers
-skills/security-architect-agent/references/            checklist detail, audit methods, database patterns
 tests/                            plain-assert tests (python3 tests/run_all.py)
 tools/check_repo.py               lint: leaks, ids, contact details, house style
 .claude-plugin/plugin.json        plugin manifest

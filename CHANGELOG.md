@@ -2,6 +2,13 @@
 
 All notable changes to Security Architect Agent are listed here. Versions follow semantic versioning.
 
+## v0.5.0
+
+- New: `scripts/customer_powers.sql`, one read-only query for Supabase and other Postgres databases with row level security. It shows what a signed-in customer or a stranger can do: set his own plan, credits or role, join any team, call functions and read tables, views and buckets past the rules. Each line has a draft repair. Tested on a real Postgres with an invented app.
+- New: `references/first-hour.md` for one person with an app on Supabase, with links and dates.
+- New: `scripts/sample-app.sql`, an invented app with planted mistakes to try it on.
+- Changed: `SKILL.md` starts with that query and is shorter. The set-up asks 3 questions.
+
 ## v0.4.1
 
 - Fixed: a content security policy with `script-src *`, `https:`, `data:` or `'unsafe-eval'` passed. It fails now and the line says why. A policy with no `script-src` and no `default-src` fails too. **A page that passed before can fail now.**
