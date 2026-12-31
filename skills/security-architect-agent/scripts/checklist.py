@@ -33,6 +33,12 @@ def read_text(path):
     return raw.decode("utf-16" if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig")
 
 
+def one_line(text):
+    """Text from the answers file for one cell of a table: no line break, no hidden character, no | and not endless."""
+    text = "".join(c for c in " ".join(str(text).split()) if c.isprintable()).replace("|", "/")
+    return text if len(text) <= 500 else text[:500] + "..."
+
+
 def load_checks(path=HERE / "checks.json"):
     data = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
     ids = [c["id"] for c in data]
@@ -85,11 +91,11 @@ def cmd_report(checks, answers_path, out):
     rows, problems = build_report(checks, answers)
     print("| Id | Check | Severity | State | Note |\n|---|---|---|---|---|", file=out)
     for c, state, note in rows:
-        print(f"| {c['id']} | {c['title']} | {c['severity']} | {state.upper()} | {note} |", file=out)
+        print(f"| {c['id']} | {c['title']} | {c['severity']} | {state.upper()} | {one_line(note)} |", file=out)
     tally = {s: sum(1 for r in rows if r[1] == s) for s in STATES}
     print("\n" + " / ".join(f"{s}: {n}" for s, n in tally.items()), file=out)
     for p in problems:
-        print(f"problem: {p}", file=out)
+        print(f"problem: {one_line(p)}", file=out)
     blocking = [c["id"] for c, s, _ in rows if s == "fail" and c["severity"] in ("Critical", "High")]
     unreviewed = [c["id"] for c, s, _ in rows if s == "unknown" and c["severity"] in ("Critical", "High")]
     if blocking:
@@ -145,6 +151,14 @@ def script_problem(rules):
     src = rules.get("script-src", rules.get("default-src"))
     if src is None:
         return "no script-src or default-src, so scripts may load from anywhere"
+    problem = source_problem(src)
+    for name in ("script-src-elem", "script-src-attr"):  # a browser takes these instead of script-src when they are there
+        found = source_problem(rules.get(name, []))
+        problem = problem or (found and f"{name}: {found}")
+    return problem
+
+
+def source_problem(src):
     if "'unsafe-eval'" in src:
         return "'unsafe-eval' lets text run as code"
     strict = "'strict-dynamic'" in src

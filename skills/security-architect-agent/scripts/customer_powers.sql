@@ -26,6 +26,11 @@ pol as (
          coalesce(pg_get_expr(p.polwithcheck, p.polrelid), case when p.polcmd in ('w', '*') then pg_get_expr(p.polqual, p.polrelid) end, '') as checks
   from pg_policy p join who w on exists (select 1 from unnest(p.polroles) x where x = 0 or x = w.oid or (x <> 0 and pg_has_role(w.oid, x, 'MEMBER')))
 ),
+-- Rules that let everybody through, and rules that close something again for the same command and role.
+open_pol as (
+  select q.*, regexp_replace(regexp_replace(lower(case when q.cmd = 'a' then q.checks else q.uses end), '[\s()]', '', 'g'), '::text|select|asuid|asrole', '', 'g') in ('true', 'auth.uidisnotnull', 'auth.role=''authenticated''') as reads_all, q.cmd in ('w', '*') and regexp_replace(regexp_replace(lower(q.checks), '[\s()]', '', 'g'), '::text|select|asuid|asrole', '', 'g') in ('true', 'auth.uidisnotnull', 'auth.role=''authenticated''') as writes_all from pol q where q.permissive
+),
+closing as (select * from pol q where not q.permissive and '(' || q.uses || q.checks || ')' !~* '^[()]*(true)*[()]*$'),
 -- One line for each column a role can write, with the policy that lets the row through.
 can as (
   select distinct r.oid, r.name as tab, a.attname::text as col, w.name as who, v.verb, case when r.rls then q.name end as policy, case when r.rls then q.checks end as checks, r.rls,
@@ -38,9 +43,10 @@ can as (
 finding as (
   -- 1. The table has no lock at all.
   select 'STOP' as level, 1 as rank, 'NO ROW SECURITY' as what, r.name as thing,
-         string_agg(distinct w.name, ' and ') || ' can ' || (select string_agg(p, ', ') from unnest(array['SELECT', 'INSERT', 'UPDATE', 'DELETE']) p where exists (select 1 from who x where has_table_privilege(x.oid, r.oid, p))) || ' every row of everybody' as detail,
+         string_agg(distinct w.name, ' and ') || ' can ' || (select string_agg(p || case when exists (select 1 from who x where has_table_privilege(x.oid, r.oid, p)) then '' else ' (some columns)' end, ', ') from unnest(array['SELECT', 'INSERT', 'UPDATE', 'DELETE']) p
+           where exists (select 1 from who x where has_table_privilege(x.oid, r.oid, p) or (p <> 'DELETE' and has_any_column_privilege(x.oid, r.oid, replace(p, 'DELETE', 'SELECT'))))) || ' every row of everybody' as detail,
          format('alter table %s enable row level security; -- then a policy for each thing a user may do', r.name) as repair
-  from rel r join who w on has_schema_privilege(w.oid, r.nspname, 'USAGE') and has_table_privilege(w.oid, r.oid, 'SELECT, INSERT, UPDATE, DELETE')
+  from rel r join who w on has_schema_privilege(w.oid, r.nspname, 'USAGE') and (has_table_privilege(w.oid, r.oid, 'DELETE') or has_any_column_privilege(w.oid, r.oid, 'SELECT, INSERT, UPDATE'))
   where r.relkind in ('r', 'p') and not r.rls group by r.oid, r.name
   union all
   -- 2. The row is theirs, the column should not be. No row rule helps here.
@@ -57,17 +63,20 @@ finding as (
   from can c, setup s where c.rls and c.col ~* s.home and c.checks <> '' and c.checks !~* ('(^|[^a-z_])' || c.col || '([^a-z_]|$)') and c.checks !~* '^\(?false\)?$'
     and not exists (select 1 from can d where d.oid = c.oid and d.verb = c.verb and d.col = c.col and d.checks ~* '^\(?true\)?$') group by c.tab, c.col, c.verb, c.policy, c.checks
   union all
-  -- 4. A rule that lets everybody through.
-  select case when q.cmd = 'r' then 'LOOK' else 'STOP' end, 4, 'RULE FOR EVERYBODY', r.name || ', policy "' || q.name || '"',
-         string_agg(distinct q.who, ' and ') || ' can ' || case q.cmd when 'r' then 'read' when 'a' then 'add' when 'w' then 'change' when 'd' then 'delete' else 'read, change and delete' end || ' all rows: ' || left(case when q.cmd = 'a' then q.checks else q.uses end, 80)
-         || case when q.cmd = 'r' then '. Fine only for what everybody may read' else '' end, 'using ((select auth.uid()) = user_id) or the test for the team'
-  from pol q join rel r on r.oid = q.polrelid
-  where q.permissive and r.rls and regexp_replace(regexp_replace(lower(case when q.cmd = 'a' then q.checks else q.uses end), '[\s()]', '', 'g'), '::text|select|asuid|asrole', '', 'g') in ('true', 'auth.uidisnotnull', 'auth.role=''authenticated''')
-  group by r.name, q.name, q.cmd, q.uses, q.checks
+  -- 4. A rule that lets everybody through. A second, restrictive rule may close it again.
+  select case when q.cmd = 'r' or bool_and(z.names is not null) then 'LOOK' else 'STOP' end, 4, 'RULE FOR EVERYBODY', r.name || ', policy "' || q.name || '"',
+         string_agg(distinct q.who, ' and ') || ' can ' || case when not q.reads_all then 'change a row so that it belongs to anybody' || case q.cmd when '*' then ' and add any row' else '' end || ': with check (true)'
+           else case q.cmd when 'r' then 'read' when 'a' then 'add' when 'w' then 'change' when 'd' then 'delete' else 'read, change and delete' end || ' all rows: ' || left(case when q.cmd = 'a' then q.checks else q.uses end, 80) end
+         || case when q.cmd = 'r' then '. Fine only for what everybody may read' else '' end || coalesce('. The restrictive policy ' || max(z.names) || ' applies too: does it close this?', ''),
+         case when q.reads_all then 'using ((select auth.uid()) = user_id) or the test for the team' else 'with check: the same test as in using' end
+  from open_pol q join rel r on r.oid = q.polrelid
+  left join lateral (select string_agg(distinct '"' || x.name || '"', ', ') as names from closing x where x.polrelid = q.polrelid and x.who = q.who and x.cmd in (q.cmd, '*')) z on true
+  where r.rls and (q.reads_all or q.writes_all)
+  group by r.name, q.name, q.cmd, q.uses, q.checks, q.reads_all
   union all
   -- 5. The user writes the field that the rule believes.
-  select 'STOP', 5, 'BELIEVES THE USER', r.name || ', policy "' || q.name || '"', 'It reads user_metadata. Every user can change that about himself', 'Keep roles in a table that only the server writes, or in app_metadata'
-  from pol q join rel r on r.oid = q.polrelid where q.uses || q.checks ~* 'user_metadata' group by r.name, q.name
+  select 'STOP', 5, 'BELIEVES THE USER', r.name || ', policy "' || q.name || '"', 'It reads user_metadata (in the table auth.users: raw_user_meta_data). Every user can change that about himself', 'Keep roles in a table that only the server writes, or in app_metadata'
+  from pol q join rel r on r.oid = q.polrelid where q.uses || q.checks ~* '(user_metadata|raw_user_meta_data)' group by r.name, q.name
   union all
   -- 6. A function that runs with the owner's rights.
   select case when p.prosrc ~* 'auth\.(uid|jwt|role)' then 'LOOK' else 'STOP' end, 6, 'FUNCTION PAST THE RULES', format('%I.%I(%s)', n.nspname, p.proname, pg_get_function_identity_arguments(p.oid)),
@@ -80,7 +89,7 @@ finding as (
   -- 7. A view shows what its owner may see.
   select 'STOP', 7, 'VIEW PAST THE RULES', r.name, string_agg(distinct w.name, ' and ') || case r.relkind when 'v' then ' see all rows that its owner sees' when 'm' then ' see every row: this kind of view knows no row rules' else ' see every row of the foreign table' end,
          case r.relkind when 'v' then format('alter view %s set (security_invoker = true);', r.name) else format('revoke select on %s from anon, authenticated;', r.name) end
-  from rel r join who w on has_schema_privilege(w.oid, r.nspname, 'USAGE') and has_table_privilege(w.oid, r.oid, 'SELECT')
+  from rel r join who w on has_schema_privilege(w.oid, r.nspname, 'USAGE') and has_any_column_privilege(w.oid, r.oid, 'SELECT')
   where r.relkind in ('v', 'm', 'f') and not (r.relkind = 'v' and coalesce(array_to_string(r.reloptions, ',') ~* 'security_invoker=(true|on|1)', false)) group by r.name, r.relkind
   union all
   -- 8. Files that anybody with the link can open.

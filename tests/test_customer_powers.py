@@ -100,3 +100,67 @@ def test_it_is_one_select_and_changes_nothing():
     bare = re.sub(r"'(?:[^']|'')*'", "''", code)
     assert bare.strip().startswith("with setup") and bare.count(";") == 1 and bare.strip().endswith(";")
     assert not re.search(r"\b(insert into|update \w+ set|delete from|drop|alter|create|grant|revoke|truncate|do)\b", bare, re.I)
+
+
+def test_sample_app_refuses_a_database_in_use_and_changes_nothing():
+    if not ready():
+        return
+    with Db() as db:
+        for before in ("create table salaries(id int)", "drop table salaries; create role anon; create role authenticated"):
+            db.sql(before)
+            # psql -f without ON_ERROR_STOP, as a user types it
+            r = subprocess.run([os.path.join(FOUND[0], "psql"), "-X", "-h", db.tmp, "-U", "me", "postgres", "-f", str(S / "sample-app.sql")], capture_output=True, text=True, timeout=60)
+            assert r.returncode != 0 and "Nothing was changed" in r.stderr, r
+            assert db.sql("select count(*) from pg_class where relname in ('profiles', 'buckets') or relacl is not null and relname = 'salaries'").strip() == "0"
+
+
+ROLES = "create role anon; create role authenticated; grant usage on schema public to anon, authenticated; create schema auth; create function auth.uid() returns uuid language sql stable as $$ select null::uuid $$; "
+
+
+def test_a_check_that_is_true_on_an_own_row_rule():
+    if not ready():
+        return
+    with Db() as db:
+        db.sql(ROLES + """create table memberships(user_id uuid, team_id int); alter table memberships enable row level security; grant select, update on memberships to authenticated;
+          create policy "mine" on memberships for update to authenticated using (auth.uid() = user_id) with check (true);
+          create table fine(user_id uuid, body text); alter table fine enable row level security; grant update on fine to authenticated;
+          create policy "ok" on fine for update to authenticated using (auth.uid() = user_id);""")
+        rows = [r for r in db.look() if r[1] == "RULE FOR EVERYBODY"]
+        assert len(rows) == 1 and rows[0][0] == "STOP" and '"mine"' in rows[0][2] and "belongs to anybody" in rows[0][3], rows
+
+
+def test_rights_given_by_column_without_row_security():
+    if not ready():
+        return
+    with Db() as db:
+        db.sql(ROLES + """create table orders(id int, price int); grant select (id), update (price) on orders to authenticated;
+          create view v as select id, price from orders; grant select (id) on v to anon; create table closed(id int);""")
+        rows = db.look()
+        assert ["STOP", "NO ROW SECURITY", "public.orders"] in [r[:3] for r in rows] and ["STOP", "VIEW PAST THE RULES", "public.v"] in [r[:3] for r in rows], rows
+        assert "authenticated can SELECT (some columns), UPDATE (some columns) every row" in rows[0][3], rows
+        assert not any("closed" in r[2] for r in rows), rows
+
+
+def test_a_restrictive_rule_makes_it_a_look_with_its_name():
+    if not ready():
+        return
+    with Db() as db:
+        db.sql(ROLES + """create table t3(user_id uuid); alter table t3 enable row level security; grant select, delete on t3 to anon, authenticated;
+          create policy "all" on t3 for delete to authenticated using (true); create policy "only mine" on t3 as restrictive for delete to authenticated using (auth.uid() = user_id);
+          create table t4(user_id uuid); alter table t4 enable row level security; grant delete on t4 to authenticated;
+          create policy "all" on t4 for delete to authenticated using (true); create policy "empty" on t4 as restrictive for all to authenticated using (true);
+          create table t5(user_id uuid); alter table t5 enable row level security; grant select, delete on t5 to anon, authenticated;
+          create policy "all" on t5 to anon, authenticated using (true); create policy "del" on t5 as restrictive for delete using (auth.uid() = user_id);
+          create policy "half" on t5 as restrictive for all to authenticated using (auth.uid() = user_id);""")
+        rows = {r[2].split(",")[0]: r for r in db.look() if r[1] == "RULE FOR EVERYBODY"}
+        assert rows["public.t3"][0] == "LOOK" and '"only mine"' in rows["public.t3"][3], rows
+        assert rows["public.t4"][0] == "STOP" and rows["public.t5"][0] == "STOP", rows  # a rule that closes nothing and one for a single role
+
+
+def test_raw_user_meta_data_is_believed_too():
+    if not ready():
+        return
+    with Db() as db:
+        db.sql(ROLES + """create table auth.users(id uuid, raw_user_meta_data jsonb); create table t(id int); alter table t enable row level security; grant select on t to authenticated;
+          create policy "p" on t for select to authenticated using (exists (select 1 from auth.users u where u.id = auth.uid() and u.raw_user_meta_data ->> 'role' = 'admin'));""")
+        assert any(r[:2] == ["STOP", "BELIEVES THE USER"] for r in db.look())

@@ -2,6 +2,18 @@
 
 All notable changes to Security Architect Agent are listed here. Versions follow semantic versioning.
 
+## v0.5.1
+
+Run `customer_powers.sql` again on a database you checked before: three kinds of open doors gave no STOP.
+
+- Fixed: `sample-app.sql` run by mistake on a database in use, for example a Supabase project, gave strangers the right to read and signed-in users the right to change every table in `public`. It now stops before it changes anything and names its own five tables only. **If you ran v0.5.0 of it on a real database, look at your grants.**
+- Fixed: an update rule with `with check (true)` lets a user give a row to anybody. It was not reported.
+- Fixed: a table without row security whose rights were given by column was not reported. The same for a view.
+- Fixed: a rule that reads `raw_user_meta_data` was not reported as one that believes the user.
+- Changed: a rule for everybody that a restrictive rule also covers is LOOK with the name of that rule, not STOP.
+- Fixed: the headers check of `checklist.py` did not look at `script-src-elem` and `script-src-attr`. **A page that passed before can fail now.**
+- Fixed: a note in the answers file could add rows to the report.
+
 ## v0.5.0
 
 - New: `scripts/customer_powers.sql`, one read-only query for Supabase and other Postgres databases with row level security. It shows what a signed-in customer or a stranger can do: set his own plan, credits or role, join any team, call functions and read tables, views and buckets past the rules. Each line has a draft repair. Tested on a real Postgres with an invented app.

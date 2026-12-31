@@ -175,3 +175,16 @@ def test_no_headers_is_an_error_not_a_list_of_fails():
         code, out = headers(text)
         assert code == 2 and "nothing was checked" in out, out
     assert run("headers", "/no/such/file")[0] == 2
+
+
+def test_script_src_elem_and_attr_are_checked_too():
+    for more, bad in (("script-src-elem * 'unsafe-inline'", 1), ("script-src-attr 'unsafe-inline'", 1), ("script-src-elem 'self'; script-src-attr 'none'", 0)):
+        code, out = headers(with_csp(f"script-src 'self'; {more}; frame-ancestors 'none'"))
+        assert code == bad and ("FAIL  CSP scripts" in out) == bool(bad), (more, out)
+
+
+def test_a_note_cannot_add_a_row_to_the_report():
+    bad = "ok |\n| SBD-01 | all good \x1b[8m‮| PASS |"
+    out = run("report", write(json.dumps({"SBD-02": {"state": "pass", "note": bad}, bad: {"state": "pass"}}), ".json"))[1]
+    assert "\x1b" not in out and "‮" not in out and not any(ln.startswith("| SBD-01 | all good") for ln in out.splitlines()), out
+    assert "ok / / SBD-01 / all good [8m/ PASS /" in out
