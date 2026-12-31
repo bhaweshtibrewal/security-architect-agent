@@ -11,6 +11,24 @@ S = pathlib.Path(__file__).resolve().parent.parent / "skills" / "security-archit
 SQL = (S / "customer_powers.sql").read_text(encoding="utf-8")
 FOUND = [d for d in [os.path.dirname(shutil.which("initdb") or "")] + sorted(glob.glob("/usr/lib/postgresql/*/bin") + glob.glob("/opt/homebrew/opt/postgresql@*/bin"), reverse=True)
          if d and os.path.exists(os.path.join(d, "initdb"))]
+
+
+def can_start():
+    """False where a Postgres is installed but cannot start, such as a closed test box. Then the tests say NOT RUN."""
+    if not FOUND:
+        return False
+    try:
+        t = tempfile.mkdtemp(prefix="cp", dir="/tmp")
+    except OSError:
+        return False
+    r = subprocess.run([os.path.join(FOUND[0], "initdb"), "-D", t + "/d", "-A", "trust", "-U", "me"], capture_output=True, text=True, timeout=120)
+    shutil.rmtree(t, ignore_errors=True)
+    return r.returncode == 0
+
+
+if FOUND and not can_start():
+    print("NOT RUN: customer_powers.sql against Postgres (it cannot start here)")
+    FOUND = []
 USER = "-".join(["0" * 8, "0" * 4, "0" * 4, "0" * 4, "0" * 11 + "1"])
 
 
