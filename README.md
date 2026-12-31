@@ -19,9 +19,7 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
 </div>
 
-Reviews a web app design or diff against a ten-point secure-by-design checklist and a five-layer defence model, then reports holes with severity and the fix.
-
-It works in any agent that loads the open Agent Skills format: Claude Code and the Claude apps, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents (see [Use it with](#use-it-with)). An `AGENTS.md` copy covers other coding agents.
+**Security Architect Agent** is a free, open-source AI agent skill. It finds what a customer can do in your app that you never meant, with a draft repair for each hole. Then it designs the next feature so that the hole is not built. It works in any agent that loads the open Agent Skills format: Claude Code and the Claude apps, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents (see [Use it with](#use-it-with)). An `AGENTS.md` copy covers other coding agents.
 
 **Can a customer put himself on the paid plan?** With row level security he may change his own row. If `plan` stands in that row, the browser console
 is enough. Supabase's advisor has no check for single columns. Paste one read-only query into the SQL editor:
@@ -144,6 +142,8 @@ variable names.
 ## Example prompts
 
 ```text
+My app runs on Supabase and I go live on Monday. Can a customer give himself the paid plan? Give me the query and read the result with me.
+
 Review this branch against the secure-by-design checklist and tell me what blocks the merge.
 
 We are designing a new SaaS with paid AI calls and file uploads. Walk the checklist on our design doc.
