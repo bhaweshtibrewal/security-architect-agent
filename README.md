@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.png">
-  <img src="assets/header-light.png" alt="Security Architect Agent: Review a web app design against a secure-by-design checklist. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
+  <img src="assets/header-light.png" alt="Security Architect Agent: Find out whether a customer can put himself on the paid plan. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
 </picture>
 
 # Security Architect Agent: AI agent skill
@@ -15,7 +15,7 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
 <h3><a href="#quick-install">Install</a> &nbsp;·&nbsp; <a href="https://github.com/bhaweshtibrewal/ai-agents">The whole AI crew</a></h3>
 
-<p><picture><source media="(max-width: 600px)" srcset="assets/demo-phone.svg"><img src="assets/demo.svg" alt="A captured run of checklist.py: a page with no protective headers fails seven checks, then the same page with them set passes." width="100%"></picture></p>
+<p><picture><source media="(max-width: 600px)" srcset="assets/demo-phone.svg"><img src="assets/demo.svg" alt="From the invented worked example: a signed-in customer sets his own plan to paid, then two lines of SQL and the same attempt is refused." width="100%"></picture></p>
 
 </div>
 
@@ -40,31 +40,39 @@ revoke update on public.profiles from anon, authenticated; grant update (display
 
 ## What it does
 
-<h3>A block names its cause</h3>
+<h3>What stands open to strangers</h3>
 
-<img align="right" src="assets/row-1.svg" alt="A block names its cause: quoted from the worked example" width="470">
+<img align="right" src="assets/row-1.svg" alt="What stands open to strangers: quoted from the worked example" width="470">
 
-A failed critical item stops the review and is named, so nobody has to guess why it will not pass.
-
-<br clear="all">
-
-<h3>Not reviewed is not passed</h3>
-
-<img align="right" src="assets/row-2.svg" alt="Not reviewed is not passed: quoted from the worked example" width="470">
-
-A critical item nobody has checked is reported as not reviewed and never counted as a pass.
+One read-only query lists the tables, views and functions that a visitor or any customer can use.
 
 <br clear="all">
 
-<h3>Findings you can act on</h3>
+<h3>Each hole told as a story</h3>
 
-<img align="right" src="assets/row-3.svg" alt="Findings you can act on: quoted from the worked example" width="470">
+<img align="right" src="assets/row-2.svg" alt="Each hole told as a story: quoted from the worked example" width="470">
 
-Each finding gives the file and line, the severity and the exact change to make.
+You hear who does what and what he then has, with the worst one first.
 
 <br clear="all">
 
-**What it won't do:** probe tests against a running app (use the [Security Engineer Agent](https://github.com/bhaweshtibrewal/security-engineer-agent)) or a verdict on a single change (use the [Security Lead Agent](https://github.com/bhaweshtibrewal/security-lead-agent)).
+<h3>A new feature gets its rules first</h3>
+
+<img align="right" src="assets/row-3.svg" alt="A new feature gets its rules first: quoted from the worked example" width="470">
+
+It writes down how somebody could abuse the feature, then a requirement that a test can check.
+
+<br clear="all">
+
+<h3>Security headers from one saved answer</h3>
+
+<img align="right" src="assets/row-4.svg" alt="Security headers from one saved answer: a captured run" width="470">
+
+It reads the headers your site sends and names each one that is missing.
+
+<br clear="all">
+
+**What it won't do:** trying every door of a running app (use the [Security Lead Agent](https://github.com/bhaweshtibrewal/security-lead-agent)) or double charges and races (use the [Backend Hardening Engineer Agent](https://github.com/bhaweshtibrewal/backend-hardening-engineer-agent)).
 
 <details>
 <summary><b>Everything it does, in full</b></summary>
@@ -90,16 +98,9 @@ wrapped. To repeat them:
 git clone https://github.com/bhaweshtibrewal/security-architect-agent
 cd security-architect-agent/examples
 python3 ../skills/security-architect-agent/scripts/checklist.py headers headers.txt
-python3 ../skills/security-architect-agent/scripts/checklist.py headers headers-fixed.txt
 ```
 
 </details>
-
-## What the script does not see
-
-`customer_powers.sql` reads rules, not intentions: a rule with a mistake in its logic passes. It does not see what your server does with the service key
-or what happens inside a trigger or a function. It finds plan and role columns by English names, all others come as a list to read.
-`checklist.py` is only as true as the answers typed in. `headers` reads one saved answer, the last one after redirects.
 
 ## Quick install
 
@@ -286,6 +287,17 @@ pip install skills-ref && agentskills validate skills/security-architect-agent  
 
 In CI the word list comes from the `CHECK_BANNED_WORDS` repo secret (the words themselves, one per line) and the
 allow list from the `CHECK_ALLOW_PATTERNS` repo secret (one pattern per line).
+
+</details>
+
+<details>
+<summary><b>More</b></summary>
+
+## What the script does not see
+
+`customer_powers.sql` reads rules, not intentions: a rule with a mistake in its logic passes. It does not see what your server does with the service key
+or what happens inside a trigger or a function. It finds plan and role columns by English names, all others come as a list to read.
+`checklist.py` is only as true as the answers typed in. `headers` reads one saved answer, the last one after redirects.
 
 </details>
 
