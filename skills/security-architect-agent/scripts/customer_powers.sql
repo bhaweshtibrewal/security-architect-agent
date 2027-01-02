@@ -2,7 +2,7 @@
 --
 -- For Supabase and other Postgres databases that the browser talks to (PostgREST) with row level security.
 -- Paste all of it into the SQL editor and run it, or: psql "$DATABASE_URL" -f customer_powers.sql
--- It is one SELECT. It reads the rules of the database, never your rows, and changes nothing.
+-- It is one SELECT. It reads the rules of the database and never your rows. It changes nothing.
 --
 -- STOP   works today, repair it now      LOOK   may be meant so, read it      INFO   what was read
 -- The column "repair" is a draft. Read it and try it on a copy first.
@@ -75,7 +75,7 @@ finding as (
   group by r.name, q.name, q.cmd, q.uses, q.checks, q.reads_all
   union all
   -- 5. The user writes the field that the rule believes.
-  select 'STOP', 5, 'BELIEVES THE USER', r.name || ', policy "' || q.name || '"', 'It reads user_metadata (in the table auth.users: raw_user_meta_data). Every user can change that about himself', 'Keep roles in a table that only the server writes, or in app_metadata'
+  select 'STOP', 5, 'BELIEVES THE USER', r.name || ', policy "' || q.name || '"', 'It reads user_metadata (in the table auth.users: raw_user_meta_data). Every user can change that about himself', 'Keep roles in a table that only the server writes or in app_metadata'
   from pol q join rel r on r.oid = q.polrelid where q.uses || q.checks ~* '(user_metadata|raw_user_meta_data)' group by r.name, q.name
   union all
   -- 6. A function that runs with the owner's rights.
