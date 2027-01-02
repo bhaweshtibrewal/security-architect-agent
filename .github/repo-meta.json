@@ -1,5 +1,5 @@
 {
-  "description": "Security Architect Agent: a free, open-source AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. Threat-models a web app design (data flow, trust boundaries, STRIDE, abuse cases, testable requirements) and reviews a design or diff against a ten-point secure-by-design checklist and a five-layer defence model. Apache-2.0.",
+  "description": "Security Architect Agent: a free, open-source AI agent skill for any AI assistant or agent. Threat-models a web app design (data flow, trust boundaries, STRIDE, abuse cases, testable requirements) and reviews a design or diff against a ten-point secure-by-design checklist and a five-layer defence model. Apache-2.0.",
   "homepage": "https://bhaweshtibrewal.com/ai-agents/security-architect-agent/",
   "topics": [
     "security",
@@ -10,17 +10,14 @@
     "owasp",
     "security-architect",
     "agent-skills",
-    "claude-skills",
-    "claude-code-skill",
     "agents-md",
-    "codex-skills",
-    "chatgpt-skills",
-    "gemini-skills",
-    "cursor-skills",
-    "copilot-skills",
     "ai-agent-skills",
     "xtarvrse",
-    "open-source"
+    "open-source",
+    "ai-assistant",
+    "agent-skill",
+    "skill-md",
+    "ai-coding-agent"
   ],
   "social_preview": "assets/social-preview.png"
 }

@@ -1,7 +1,7 @@
 {
   "name": "security-architect-agent",
   "description": "Use when an app is about to launch or a feature is being designed: \"is my Supabase app safe\", \"can a user give himself the paid plan\", \"are my RLS policies right\", \"threat-model this feature\", \"design our sign-in\", password reset, passkeys, teams and roles. Also for a branch that touches any of these. One read-only query for Supabase and Postgres with row level security shows what a signed-in customer or a stranger can do: set his own plan, credits or role, join any team, call a function that skips the rules, read tables, views and buckets that stand open, each with a draft repair in SQL. Then the first hour step by step, a threat model with testable requirements, ten design checks and a header check. Not for trying every door of a running app (use security-lead-agent) or double charges and races (use backend-hardening-engineer-agent).",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "author": {
     "name": "Bhawesh Tibrewal"
   },

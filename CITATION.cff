@@ -2,28 +2,23 @@ cff-version: 1.2.0
 message: "If you use this software, please cite it using the metadata below."
 type: software
 title: "Security Architect Agent"
-abstract: "Security Architect Agent: an open-source AI crew member for Claude Code and any agent that reads AGENTS.md. Job title: Security Architect. It reviews a web app design or diff against a ten-point secure-by-design checklist and a five-layer defence model, then reports holes with severity and the fix. Apache-2.0."
+abstract: "Security Architect Agent: an open-source AI crew member for any AI assistant or agent, including any that reads AGENTS.md. Job title: Security Architect. It reviews a web app design or diff against a ten-point secure-by-design checklist and a five-layer defence model, then reports holes with severity and the fix. Apache-2.0."
 authors:
   - given-names: "Bhawesh"
     family-names: "Tibrewal"
 repository-code: "https://github.com/bhaweshtibrewal/security-architect-agent"
 url: "https://github.com/bhaweshtibrewal/ai-agents"
 license: Apache-2.0
-version: "0.5.2"
-date-released: 2027-01-01
+version: "0.5.3"
+date-released: 2027-01-02
 keywords:
   - "Security Architect AI agent"
   - "secure by design review"
   - "application security"
   - "threat model"
   - "security architect agent skill"
-  - "Claude Code skill"
+  - "AI agent skill"
   - "AI crew member"
   - "open-source AI agent"
-  - "AI agent skill"
   - "Agent Skills format"
-  - "Claude skill"
-  - "ChatGPT skill"
-  - "Gemini skill"
-  - "Codex skill"
   - "AGENTS.md"

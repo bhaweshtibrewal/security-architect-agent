@@ -1,17 +1,17 @@
 # Security Architect Agent
 
-> Security Architect Agent: an AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. Find out whether a customer can put himself on the paid plan. One read-only query for Supabase and Postgres with row level security shows what a signed-in customer or a stranger can do: set his own plan, credits or role, join any team, call a function that skips the rules, read tables, views and buckets that stand open, each with a draft repair in SQL. Then the first hour step by step, a threat model with testable requirements, ten design checks and a header check. Free under Apache-2.0.
+> Security Architect Agent: an AI agent skill for any AI assistant or agent. Find out whether a customer can put himself on the paid plan. One read-only query for Supabase and Postgres with row level security shows what a signed-in customer or a stranger can do: set his own plan, credits or role, join any team, call a function that skips the rules, read tables, views and buckets that stand open, each with a draft repair in SQL. Then the first hour step by step, a threat model with testable requirements, ten design checks and a header check. Free under Apache-2.0.
 
 Security Architect Agent is part of Bhawesh Tibrewal's AI Crew (https://github.com/bhaweshtibrewal/ai-agents).
 Made by Bhawesh Tibrewal. Source: https://github.com/bhaweshtibrewal/security-architect-agent. Apache-2.0. See NOTICE.
 Made by Bhawesh Tibrewal (https://github.com/bhaweshtibrewal). Help: https://www.linkedin.com/in/bhaweshtibrewal
-Licence: Apache-2.0. Version: 0.5.2. The skill file is the source of truth for the workflow.
+Licence: Apache-2.0. Version: 0.5.3. The skill file is the source of truth for the workflow.
 
 ## Use it with
 
-- Claude Code, the Claude apps and the Claude API: load `skills/security-architect-agent/SKILL.md` (Agent Skills format)
-- ChatGPT (Business, Enterprise, Healthcare and Edu) and the Gemini app: upload the skill folder as a skill
-- Codex, Antigravity, Gemini CLI, Cursor (now Grok Build), GitHub Copilot, Devin Desktop, OpenCode and goose: copy the folder into `.agents/skills/`
+- Any AI assistant or agent that loads the Agent Skills format: load `skills/security-architect-agent/SKILL.md`
+- A chat assistant that takes skill uploads: upload the skill folder as a skill
+- A coding agent or a local agent: copy the folder into `.agents/skills/`
 - Any other agent: follow `AGENTS.md`
 
 ## Docs
@@ -34,7 +34,7 @@ Licence: Apache-2.0. Version: 0.5.2. The skill file is the source of truth for t
 ## Install
 
 - Skills installer: `npx skills add bhaweshtibrewal/security-architect-agent`
-- Claude Code: `/plugin marketplace add bhaweshtibrewal/security-architect-agent` then `/plugin install security-architect-agent@security-architect-agent`
+- A plugin marketplace: `/plugin marketplace add bhaweshtibrewal/security-architect-agent` then `/plugin install security-architect-agent@security-architect-agent`
 
 ## Optional
 
